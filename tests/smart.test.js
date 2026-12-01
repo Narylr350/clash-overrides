@@ -125,6 +125,8 @@ assert.equal(typeof main, "function", "smart.js should export main for local tes
       "剩余流量: 65.36 GB",
       "套餐到期: 2026-12-31",
       "官网: example.com",
+      "💬 若系统时间不准会超时!!!",
+      "香港节点使用前请校准系统时间",
       "DE-01",
       "United Kingdom 01",
       "United Kingdom 02",
@@ -212,6 +214,8 @@ assert.equal(typeof main, "function", "smart.js should export main for local tes
     "剩余流量: 65.36 GB",
     "套餐到期: 2026-12-31",
     "官网: example.com",
+    "💬 若系统时间不准会超时!!!",
+    "香港节点使用前请校准系统时间",
     "剩余流量: 766.7 GB",
     "--------分割--------"
   ]) {

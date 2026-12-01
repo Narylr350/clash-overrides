@@ -60,6 +60,13 @@ assert.match(
   /exclude-filter: '.+剩余流量.+更新订阅.+分割/,
   "智能选择 should exclude subscription metadata and separator nodes"
 );
+for (const name of ["智能选择", "香港自动", "其他自动"]) {
+  assert.match(
+    getGroupBlock(name),
+    /exclude-filter: '.+系统时间/,
+    `${name} should exclude clock warning metadata nodes`
+  );
+}
 assert.match(
   getGroupBlock("欧洲自动"),
   /united\\s\*kingdom/,

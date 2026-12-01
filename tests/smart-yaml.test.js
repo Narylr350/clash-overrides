@@ -190,6 +190,16 @@ const ruleLines = rules
   .filter((line) => line.startsWith("- "))
   .map((line) => line.slice(2));
 
+for (const domain of ["accounts.steelseries.com", "id.steelseries.com"]) {
+  const rule = `DOMAIN,${domain},DIRECT`;
+  assert.equal(ruleLines.filter((item) => item === rule).length, 1);
+  assert.ok(ruleLines.indexOf(rule) > ruleLines.indexOf("RULE-SET,adblock,广告拦截"));
+  assert.ok(ruleLines.indexOf(rule) < ruleLines.indexOf("RULE-SET,cn,国内直连"));
+  assert.ok(ruleLines.indexOf(rule) < ruleLines.indexOf("MATCH,漏网之鱼"));
+}
+assert.ok(!ruleLines.includes("DOMAIN-SUFFIX,steelseries.com,DIRECT"));
+assert.ok(!ruleLines.includes("DOMAIN,tagging.steelseries.com,DIRECT"));
+
 for (const domain of ["todust.cc", "qinyues4.cc"]) {
   const rule = `DOMAIN-SUFFIX,${domain},DIRECT`;
   assert.ok(ruleLines.includes(rule), `${domain} subscription downloads should stay direct in YAML`);

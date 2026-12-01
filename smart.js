@@ -715,6 +715,10 @@ function main(config) {
 
     "RULE-SET,adblock,广告拦截",
 
+    // GG 登录在当前代理路径下失败；只直连账号服务，不放行遥测子域名。
+    "DOMAIN,accounts.steelseries.com,DIRECT",
+    "DOMAIN,id.steelseries.com,DIRECT",
+
     // 白月光的订阅下载要求直连；只匹配下载域名，不改变官网面板的访问方式。
     "DOMAIN-SUFFIX,todust.cc,DIRECT",
     "DOMAIN-SUFFIX,qinyues4.cc,DIRECT",

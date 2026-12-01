@@ -29,6 +29,19 @@ assert.equal(typeof main, "function", "smart.js should export main for local tes
 
 {
   const { rules } = main(makeConfig(["HK-01"]));
+  for (const domain of ["accounts.steelseries.com", "id.steelseries.com"]) {
+    const rule = `DOMAIN,${domain},DIRECT`;
+    assert.equal(rules.filter((item) => item === rule).length, 1);
+    assert.ok(rules.indexOf(rule) > rules.indexOf("RULE-SET,adblock,广告拦截"));
+    assert.ok(rules.indexOf(rule) < rules.indexOf("RULE-SET,cn,国内直连"));
+    assert.ok(rules.indexOf(rule) < rules.indexOf("MATCH,漏网之鱼"));
+  }
+  assert.ok(!rules.includes("DOMAIN-SUFFIX,steelseries.com,DIRECT"));
+  assert.ok(!rules.includes("DOMAIN,tagging.steelseries.com,DIRECT"));
+}
+
+{
+  const { rules } = main(makeConfig(["HK-01"]));
   for (const domain of ["todust.cc", "qinyues4.cc"]) {
     const rule = `DOMAIN-SUFFIX,${domain},DIRECT`;
     assert.ok(rules.includes(rule), `${domain} subscription downloads must not use airport proxies`);

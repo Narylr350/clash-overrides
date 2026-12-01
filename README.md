@@ -110,6 +110,7 @@ https://raw.githubusercontent.com/Narylr350/clash-overrides/main/clashmi.yaml
 - 开发：覆盖 Minecraft 开发、Mod 平台、Gradle/Maven 仓库、PyPI 软件源及 Python 包下载，以及 jsdelivr、unpkg、cdnjs、esm.sh 等明确列出的开发 CDN
 - 国内兜底：服务规则之后使用 `cn` 域名规则和 `GEOIP,CN` 直连，其余流量走 `漏网之鱼`；通用 CDN 清单包含海外服务，不作为国内直连依据
 - JetBrains：安装包下载域名复用 `开发` 组，默认走代理以绕开中国 CDN 对浏览器请求返回 404 HTML 的兼容问题；不增加专用代理组
+- SteelSeries GG：`accounts.steelseries.com`、`id.steelseries.com` 账号服务固定 `DIRECT`，避免代理导致登录失败；不将整个赛睿域名或进程设为直连，广告拦截仍保留
 - GitHub / Apple / Google：默认保持脚本分流
 - Apple：默认 `DIRECT` 优先，仍可手动切到代理地区
 - 微软服务：默认 `DIRECT`

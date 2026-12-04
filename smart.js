@@ -233,10 +233,6 @@ function collectNodeBuckets(proxies) {
   };
 }
 
-function withFallback(nodes) {
-  return nodes.length ? nodes : ["DIRECT"];
-}
-
 function buildUrlTestGroup(name, iconUrl, nodes) {
   return {
     name,
@@ -244,7 +240,7 @@ function buildUrlTestGroup(name, iconUrl, nodes) {
     icon: iconUrl,
     url: TEST_URL,
     interval: TEST_INTERVAL,
-    proxies: withFallback(nodes)
+    proxies: nodes
   };
 }
 
@@ -284,10 +280,21 @@ function main(config) {
   config = config || {};
   const proxies = Array.isArray(config.proxies) ? config.proxies : [];
   const nodes = collectNodeBuckets(proxies);
-  const regionGroups = REGION_DEFS.map((def) =>
-    // 地区组保留为服务组候选，仅隐藏独立入口。
-    ({ ...buildUrlTestGroup(def.group, def.icon, nodes[def.key] || []), hidden: true })
-  );
+  const hasMultipleNodes = nodes.all.length > 1;
+  const regionGroups = hasMultipleNodes
+    ? REGION_DEFS.filter((def) => nodes[def.key].length > 0).map((def) =>
+        ({ ...buildUrlTestGroup(def.group, def.icon, nodes[def.key]), hidden: true })
+      )
+    : [];
+  const activeRegions = new Set(regionGroups.map((group) => group.name));
+  const regionNames = new Set(REGION_DEFS.map((def) => def.group));
+  const availableOptions = (options) => options.filter((name) => {
+    if (name === "智能选择") return hasMultipleNodes;
+    return !regionNames.has(name) || activeRegions.has(name);
+  });
+  const defaultOptions = hasMultipleNodes
+    ? availableOptions(DEFAULT_REGION_OPTIONS)
+    : [nodes.all[0] || "REJECT", "DIRECT"];
 
   const AI_REGION_ORDER = [
     "默认代理",
@@ -546,27 +553,27 @@ function main(config) {
   ];
 
   config["proxy-groups"] = [
-    buildSelectGroup("默认代理", ICON.proxy, DEFAULT_REGION_OPTIONS),
-    buildUrlTestGroup("智能选择", ICON.auto, nodes.all),
-    buildSelectGroup("漏网之鱼", ICON.final, ["默认代理", ...DEFAULT_REGION_OPTIONS]),
-    buildSelectGroup("AIGC", ICON.ai, AI_REGION_ORDER),
-    buildSelectGroup("OpenAI", ICON.openai, OPENAI_REGION_ORDER),
-    buildSelectGroup("Claude", ICON.claude, OPENAI_REGION_ORDER),
-    buildSelectGroup("Gemini", ICON.gemini, OPENAI_REGION_ORDER),
-    buildSelectGroup("OpenCode", ICON.opencode, OPENAI_REGION_ORDER),
-    buildSelectGroup("Copilot", ICON.copilot, COPILOT_REGION_ORDER),
-    buildSelectGroup("开发", ICON.dev, DEV_REGION_ORDER),
-    buildSelectGroup("GitHub", ICON.github, GITHUB_REGION_ORDER),
-    buildSelectGroup("Google", ICON.google, GOOGLE_REGION_ORDER),
-    buildSelectGroup("YouTube", ICON.youtube, YOUTUBE_REGION_ORDER),
-    buildSelectGroup("TikTok", ICON.tiktok, TIKTOK_REGION_ORDER),
-    buildSelectGroup("Telegram", ICON.telegram, TELEGRAM_REGION_ORDER),
-    buildSelectGroup("X", ICON.x, X_REGION_ORDER),
-    buildSelectGroup("Pixiv", ICON.pixiv, PIXIV_REGION_ORDER),
-    buildSelectGroup("海外游戏平台", ICON.gamePlatform, GAME_PLATFORM_REGION_ORDER),
-    buildSelectGroup("海外游戏", ICON.game, GAME_BODY_REGION_ORDER),
-    buildSelectGroup("Apple", ICON.apple, APPLE_REGION_ORDER),
-    buildSelectGroup("微软服务", ICON.microsoft, MICROSOFT_REGION_ORDER),
+    buildSelectGroup("默认代理", ICON.proxy, defaultOptions),
+    ...(hasMultipleNodes ? [buildUrlTestGroup("智能选择", ICON.auto, nodes.all)] : []),
+    buildSelectGroup("漏网之鱼", ICON.final, ["默认代理", ...availableOptions(DEFAULT_REGION_OPTIONS)]),
+    buildSelectGroup("AIGC", ICON.ai, availableOptions(AI_REGION_ORDER)),
+    buildSelectGroup("OpenAI", ICON.openai, availableOptions(OPENAI_REGION_ORDER)),
+    buildSelectGroup("Claude", ICON.claude, availableOptions(OPENAI_REGION_ORDER)),
+    buildSelectGroup("Gemini", ICON.gemini, availableOptions(OPENAI_REGION_ORDER)),
+    buildSelectGroup("OpenCode", ICON.opencode, availableOptions(OPENAI_REGION_ORDER)),
+    buildSelectGroup("Copilot", ICON.copilot, availableOptions(COPILOT_REGION_ORDER)),
+    buildSelectGroup("开发", ICON.dev, availableOptions(DEV_REGION_ORDER)),
+    buildSelectGroup("GitHub", ICON.github, availableOptions(GITHUB_REGION_ORDER)),
+    buildSelectGroup("Google", ICON.google, availableOptions(GOOGLE_REGION_ORDER)),
+    buildSelectGroup("YouTube", ICON.youtube, availableOptions(YOUTUBE_REGION_ORDER)),
+    buildSelectGroup("TikTok", ICON.tiktok, availableOptions(TIKTOK_REGION_ORDER)),
+    buildSelectGroup("Telegram", ICON.telegram, availableOptions(TELEGRAM_REGION_ORDER)),
+    buildSelectGroup("X", ICON.x, availableOptions(X_REGION_ORDER)),
+    buildSelectGroup("Pixiv", ICON.pixiv, availableOptions(PIXIV_REGION_ORDER)),
+    buildSelectGroup("海外游戏平台", ICON.gamePlatform, availableOptions(GAME_PLATFORM_REGION_ORDER)),
+    buildSelectGroup("海外游戏", ICON.game, availableOptions(GAME_BODY_REGION_ORDER)),
+    buildSelectGroup("Apple", ICON.apple, availableOptions(APPLE_REGION_ORDER)),
+    buildSelectGroup("微软服务", ICON.microsoft, availableOptions(MICROSOFT_REGION_ORDER)),
     buildSelectGroup("广告拦截", ICON.adblock, ["REJECT", "DIRECT", "默认代理"]),
     { ...buildSelectGroup("国内直连", ICON.china, ["DIRECT", "默认代理"]), hidden: true },
     ...regionGroups

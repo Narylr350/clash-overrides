@@ -320,6 +320,11 @@ assert.equal(typeof main, "function", "smart.js should export main for local tes
   const result = main(
     makeConfig([
       "HK-01",
+      "Macau 02",
+      "Canada 01",
+      "Brazil 01",
+      "South Africa 01",
+      "Australia 01",
       "SG-01",
       "JP-01",
       "KR-01",
@@ -771,7 +776,7 @@ assert.equal(typeof main, "function", "smart.js should export main for local tes
 }
 
 {
-  const result = main(makeConfig(["US-01"]));
+  const result = main(makeConfig(["US-01", "DE-01", "MY-01", "Plain-Relay"]));
   const providers = result["rule-providers"];
   const rules = result.rules;
 

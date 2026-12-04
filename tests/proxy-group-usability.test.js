@@ -31,22 +31,54 @@ const root = path.join(__dirname, "..");
 const regions = JSON.parse(fs.readFileSync(path.join(root, "regions.json"), "utf8"));
 const hiddenNames = ["国内直连", ...regions.regions.map((region) => region.name), regions.other.name];
 const expectedNames = [...visibleNames, ...hiddenNames];
-const result = main({ proxies: [{ name: "HK-01" }, { name: "SG-01" }] });
-const groups = result["proxy-groups"];
-
-assert.deepEqual(groups.map((group) => group.name), expectedNames);
-assert.deepEqual(groups.filter((group) => !group.hidden).map((group) => group.name), visibleNames);
-assert.deepEqual(groups.filter((group) => group.hidden).map((group) => group.name), hiddenNames);
-// 隐藏只影响独立入口，不能删掉地区候选或国内分流目标。
-for (const name of hiddenNames.slice(1)) {
-  assert.ok(groups.find((group) => group.name === "默认代理").proxies.includes(name));
+function generate(names) {
+  return main({ proxies: names.map((name) => ({ name })) });
 }
-assert.ok(result.rules.includes("GEOIP,CN,国内直连"));
-for (const group of groups.filter((group) => group.type === "select")) {
-  for (const candidate of group.proxies) {
-    assert.ok(expectedNames.includes(candidate) || ["DIRECT", "REJECT"].includes(candidate),
-      group.name + " references missing candidate " + candidate);
+
+function byName(result, name) {
+  return result["proxy-groups"].find((group) => group.name === name);
+}
+
+function assertWiring(result, nodeNames) {
+  const groups = result["proxy-groups"];
+  const names = new Set(groups.map((group) => group.name));
+  for (const group of groups) {
+    assert.ok(group.proxies.length, group.name + " must have a candidate");
+    for (const candidate of group.proxies) {
+      assert.ok(names.has(candidate) || nodeNames.includes(candidate) || ["DIRECT", "REJECT"].includes(candidate),
+        group.name + " references missing candidate " + candidate);
+    }
   }
+  assert.ok(result.rules.includes("GEOIP,CN,国内直连"));
+}
+
+const multiNames = ["HK-01", "SG-01", "Plain-Relay", "剩余流量: 65.36 GB"];
+const multi = generate(multiNames);
+const activeRegions = ["香港自动", "新加坡自动", "其他自动"];
+assert.deepEqual(multi["proxy-groups"].filter((g) => !g.hidden).map((g) => g.name), visibleNames);
+assert.deepEqual(multi["proxy-groups"].filter((g) => g.hidden).map((g) => g.name), ["国内直连", ...activeRegions]);
+assert.deepEqual(byName(multi, "默认代理").proxies, ["智能选择", ...activeRegions, "DIRECT"]);
+assert.deepEqual(byName(multi, "智能选择").proxies, ["HK-01", "SG-01", "Plain-Relay"]);
+assertWiring(multi, multiNames);
+
+const singleNames = ["US-01", "剩余流量: 65.36 GB"];
+const single = generate(singleNames);
+assert.deepEqual(single["proxy-groups"].filter((g) => !g.hidden).map((g) => g.name),
+  visibleNames.filter((name) => name !== "智能选择"));
+assert.deepEqual(single["proxy-groups"].filter((g) => g.hidden).map((g) => g.name), ["国内直连"]);
+assert.deepEqual(byName(single, "默认代理").proxies, ["US-01", "DIRECT"]);
+assert.deepEqual(byName(single, "OpenAI").proxies, ["AIGC", "默认代理", "DIRECT"]);
+assert.deepEqual(byName(single, "Apple").proxies, ["DIRECT", "默认代理"]);
+assert.deepEqual(byName(single, "海外游戏").proxies, ["DIRECT", "默认代理"]);
+assertWiring(single, singleNames);
+assert.deepEqual(generate(multiNames), multi, "switching back restores the multi-node groups");
+assert.deepEqual(generate(singleNames), single, "switching again does not retain an old region");
+
+for (const names of [[], ["剩余流量: 65.36 GB"]]) {
+  const empty = generate(names);
+  assert.equal(byName(empty, "默认代理").proxies[0], "REJECT", "no usable proxy must not imply direct routing");
+  assert.equal(byName(empty, "智能选择"), undefined);
+  assertWiring(empty, names);
 }
 
 for (const filename of ["smart.yaml", "clashmi.yaml"]) {

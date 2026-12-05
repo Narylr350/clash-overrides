@@ -69,6 +69,7 @@
 - `cn` / `GEOIP,CN` 属于宽泛国内兜底，默认靠后；通用 `cdn` 清单包含海外服务，不得用它强制国内直连。
 - 已发布的 `ruleset/cdn.list` 保留为静态快照，供仍引用它的旧覆写使用，避免客户端刷新时返回 404；新配置和同步来源不再使用它。
 - `clashmi.yaml` 不依赖远程 `rule-providers`。
+- 完整订阅复用 `smart.js`；可选的服务器流量响应头由 Python 3 标准库和 vnStat 提供，配置与私有订阅正文不进公共仓库。网卡统计必须标为估算，不猜测计费重置周期。
 - 旧工作流文件未发现；本项目以 `.ai/PROJECT.md` 作为长期基线，以 Git commit 作为进度和交接事实。
 - 完成任务并通过必要验证后，允许 AI 直接提交并推送到 GitHub；若工作区包含无关改动，必须只提交当前任务相关文件。
 - 执行层 skill 可在 work 中使用：
@@ -84,6 +85,7 @@
 ```powershell
 node tests\smart.test.js
 node tests\build-subscription.test.mjs
+python3 -B tests/subscription-metadata.test.py
 node tests\smart-yaml.test.js
 node scripts\build-clashmi-yaml.mjs --check
 node tests\clashmi-yaml.test.js

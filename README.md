@@ -41,6 +41,12 @@ https://raw.githubusercontent.com/Narylr350/clash-overrides/main/clashmi.yaml
 
 FlClash 等设备如果不配置覆写，应导入已经合并分流的**完整订阅**，不能依赖电脑客户端的覆写或 Smart 功能。维护者可用 `scripts/build-subscription.mjs` 从标准输入读取含内联节点的 JSON 配置，复用 `smart.js` 生成完整配置并写到标准输出；输出是合法 YAML 的 JSON 格式，包含节点、现有代理组、规则集及分流规则，使用规则模式，保留原 DNS 设置。原基础分流会被替换，私有额外规则需在私有部署流程中合并。私有源配置及生成结果不得提交到公共仓库。
 
+自建订阅可选用 `scripts/subscription-metadata.py`，在原反向代理的私有订阅路由后提供 `Subscription-Userinfo`、`Profile-Title` 和 `Profile-Update-Interval` 响应头。服务仅监听本机，订阅正文保持不变；依赖 Python 3 和 vnStat，不修改客户端。对应 systemd 模板为 `scripts/subscription-metadata.service`，默认使用现有 `caddy` 用户和 `vnstat` 附加组。
+
+通过 `--config` 指定仓库外的私有 JSON 配置，字段为：`subscription_file`、`port`、`title`、`interface`、`vnstat_created`、`rx_offset`、`tx_offset`、`total_bytes`、`expire`。`vnstat_created` 来自对应接口的 `created.timestamp`；偏移量为校准时的累计收发用量减去 vnStat 的 `traffic.total.rx/tx`。总额使用字节，到期时间使用 Unix 秒；不要把 GB 和 GiB 混用。模板中的安装路径和权限必须与实际部署一致。
+
+该服务统计整台服务器公网接口的双向流量，包括其他服务，必须在标题中注明“流量估算”，不能冒充运营商账单。vnStat 负责重启后的持久化；数据库被重建或读取失败时，订阅仍可下载，但不下发伪造的零用量。服务不猜测流量重置日、不自动续期；确认套餐周期或续费后，应在私有配置中重新校准偏移量并更新总额、到期时间，仅重启元数据服务。
+
 ### 手机等新设备导入白月光
 
 1. 在官网重新复制当前密钥对应的订阅链接，选择与客户端匹配的 Clash / Mihomo 格式。重置密钥后，其他设备保存的旧链接也要更新。

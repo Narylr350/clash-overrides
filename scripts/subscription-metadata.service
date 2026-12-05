@@ -1,0 +1,24 @@
+[Unit]
+Description=Private subscription with estimated shared traffic metadata
+After=network.target vnstat.service
+Requires=vnstat.service
+
+[Service]
+Type=simple
+User=caddy
+Group=caddy
+SupplementaryGroups=vnstat
+ExecStart=/usr/bin/python3 -B /usr/local/lib/private-subscription/subscription-metadata.py --config /etc/private-subscription/config.json
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

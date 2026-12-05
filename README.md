@@ -39,6 +39,8 @@ https://raw.githubusercontent.com/Narylr350/clash-overrides/main/clashmi.yaml
 机场私有订阅链接填在客户端的**订阅 / 配置导入**入口，本仓库的公共文件填在**覆写**入口，两者不能互相替代。
 `smart.js` 是 JS 覆写脚本，不能在普通 YAML 订阅入口直接导入，否则可能出现 `yaml: line 8: mapping values are not allowed in this context`。
 
+FlClash 等设备如果不配置覆写，应导入已经合并分流的**完整订阅**，不能依赖电脑客户端的覆写或 Smart 功能。维护者可用 `scripts/build-subscription.mjs` 从标准输入读取含内联节点的 JSON 配置，复用 `smart.js` 生成完整配置并写到标准输出；输出是合法 YAML 的 JSON 格式，包含节点、现有代理组、规则集及分流规则，使用规则模式，保留原 DNS 设置。原基础分流会被替换，私有额外规则需在私有部署流程中合并。私有源配置及生成结果不得提交到公共仓库。
+
 ### 手机等新设备导入白月光
 
 1. 在官网重新复制当前密钥对应的订阅链接，选择与客户端匹配的 Clash / Mihomo 格式。重置密钥后，其他设备保存的旧链接也要更新。

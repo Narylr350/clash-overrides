@@ -49,6 +49,7 @@
 - 不把所有 Clash 客户端差异都抽象成通用兼容层。
 - 不在 `.ai/PROJECT.md` 里维护长期任务看板。
 - 不把旧聊天记录当作事实源；以仓库文件、测试和 Git 历史为准。
+- 通用分流问题在覆写或完整订阅中处理，不以修改特定客户端作为跨设备分流的解决方案。
 
 ## 6. Tech Direction
 
@@ -82,6 +83,7 @@
 
 ```powershell
 node tests\smart.test.js
+node tests\build-subscription.test.mjs
 node tests\smart-yaml.test.js
 node scripts\build-clashmi-yaml.mjs --check
 node tests\clashmi-yaml.test.js

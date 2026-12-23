@@ -746,6 +746,14 @@ rules:
   - DOMAIN,frontier.snssdk.com,国内直连
   - RULE-SET,games-cn,国内直连
 
+  # Codex 主动反馈与遥测共用此入口，只例外放行该主机。
+  - DOMAIN,o33249.ingest.us.sentry.io,OpenAI
+  - DOMAIN,mtalk.google.com,Google
+  - DOMAIN,safebrowsing.googleapis.com,Google
+  - DOMAIN,settings-win.data.microsoft.com,微软服务
+  - DOMAIN,ocsp.godaddy.com,默认代理
+  - DOMAIN,dns.weixin.qq.com.cn,国内直连
+  - DOMAIN,resolver.msg.xiaomi.net,国内直连
   - RULE-SET,adblock,广告拦截
 
   # GG 登录只直连账号服务，不放行遥测子域名。

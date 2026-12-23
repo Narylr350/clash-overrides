@@ -122,6 +122,8 @@ FlClash 等设备如果不配置覆写，应导入已经合并分流的**完整�
 - 开发：覆盖 Minecraft 开发、Mod 平台、Gradle/Maven 仓库、PyPI 软件源及 Python 包下载，以及 jsdelivr、unpkg、cdnjs、esm.sh 等明确列出的开发 CDN
 - 国内兜底：服务规则之后使用 `cn` 域名规则和 `GEOIP,CN` 直连，其余流量走 `漏网之鱼`；通用 CDN 清单包含海外服务，不作为国内直连依据
 - JetBrains：安装包下载域名复用 `开发` 组，默认走代理以绕开中国 CDN 对浏览器请求返回 404 HTML 的兼容问题；不增加专用代理组
+- 广告规则前的功能例外仅匹配具体主机：Google 推送、安全浏览走 `Google`，Windows 配置下发走 `微软服务`，GoDaddy OCSP 证书状态查询走 `默认代理`，微信解析和小米推送寻址走 `国内直连`。
+- Codex 反馈：仅将 `o33249.ingest.us.sentry.io` 交给 `OpenAI` 组，优先于广告拦截。域名规则无法区分同主机的反馈与遥测，其他 Sentry 主机仍按原规则处理。
 - SteelSeries GG：`accounts.steelseries.com`、`id.steelseries.com` 账号服务固定 `DIRECT`，避免代理导致登录失败；不将整个赛睿域名或进程设为直连，广告拦截仍保留
 - GitHub / Apple / Google：默认保持脚本分流
 - Apple：默认 `DIRECT` 优先，仍可手动切到代理地区

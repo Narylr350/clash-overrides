@@ -247,6 +247,21 @@ assert.ok(
     ruleLines.indexOf("DOMAIN-SUFFIX,huawei.com,国内直连"),
   "domestic game rules should stay with explicit domestic direct rules"
 );
+assert.deepEqual(
+  ruleLines.filter(rule => rule.includes("sentry.io")),
+  ["DOMAIN,o33249.ingest.us.sentry.io,OpenAI"]
+);
+const adblockIndex = ruleLines.indexOf("RULE-SET,adblock,广告拦截");
+assert.ok(adblockIndex > 0);
+assert.deepEqual(ruleLines.slice(adblockIndex - 7, adblockIndex), [
+  "DOMAIN,o33249.ingest.us.sentry.io,OpenAI",
+  "DOMAIN,mtalk.google.com,Google",
+  "DOMAIN,safebrowsing.googleapis.com,Google",
+  "DOMAIN,settings-win.data.microsoft.com,微软服务",
+  "DOMAIN,ocsp.godaddy.com,默认代理",
+  "DOMAIN,dns.weixin.qq.com.cn,国内直连",
+  "DOMAIN,resolver.msg.xiaomi.net,国内直连",
+]);
 assert.ok(
   ruleLines.indexOf("RULE-SET,games-cn,国内直连") <
     ruleLines.indexOf("RULE-SET,adblock,广告拦截") &&

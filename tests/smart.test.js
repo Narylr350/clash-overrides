@@ -845,6 +845,21 @@ assert.equal(typeof main, "function", "smart.js should export main for local tes
       rules.indexOf("DOMAIN-SUFFIX,huawei.com,国内直连"),
     "domestic game rules should stay with explicit domestic direct rules"
   );
+  assert.deepEqual(
+    rules.filter(rule => rule.includes("sentry.io")),
+    ["DOMAIN,o33249.ingest.us.sentry.io,OpenAI"]
+  );
+  const adblockIndex = rules.indexOf("RULE-SET,adblock,广告拦截");
+  assert.ok(adblockIndex > 0);
+  assert.deepEqual(rules.slice(adblockIndex - 7, adblockIndex), [
+    "DOMAIN,o33249.ingest.us.sentry.io,OpenAI",
+    "DOMAIN,mtalk.google.com,Google",
+    "DOMAIN,safebrowsing.googleapis.com,Google",
+    "DOMAIN,settings-win.data.microsoft.com,微软服务",
+    "DOMAIN,ocsp.godaddy.com,默认代理",
+    "DOMAIN,dns.weixin.qq.com.cn,国内直连",
+    "DOMAIN,resolver.msg.xiaomi.net,国内直连",
+  ]);
   assert.ok(
     rules.indexOf("RULE-SET,games-cn,国内直连") < rules.indexOf("RULE-SET,adblock,广告拦截") &&
       rules.indexOf("RULE-SET,adblock,广告拦截") < rules.indexOf("DOMAIN-SUFFIX,gemini.google.com,Gemini"),

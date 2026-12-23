@@ -41,6 +41,10 @@ https://raw.githubusercontent.com/Narylr350/clash-overrides/main/clashmi.yaml
 
 FlClash 等设备如果不配置覆写，应导入已经合并分流的**完整订阅**，不能依赖电脑客户端的覆写或 Smart 功能。维护者可用 `scripts/build-subscription.mjs` 从标准输入读取含内联节点的 JSON 配置，复用 `smart.js` 生成完整配置并写到标准输出；输出是合法 YAML 的 JSON 格式，包含节点、现有代理组、规则集及分流规则，使用规则模式，保留原 DNS 设置。原基础分流会被替换，私有额外规则需在私有部署流程中合并。私有源配置及生成结果不得提交到公共仓库。
 
+完整订阅可用 `scripts/subscription-sync.py`（Python 3、PyYAML）按小时同步本仓库 main 的 `smart.yaml`，只替换规则及规则集，不执行远程脚本。保留节点、DNS、代理组和指定数量的私有前置规则。新规则引用不存在的组时拒绝更新，需先用生成器重建分组。客户端只刷新原订阅，不要再叠加通用覆写。
+
+首次在服务器运行 `python3 subscription-sync.py --config /etc/private-subscription/config.json --prefix N --seed 完整提交SHA < smart.yaml`，使用同一提交的文件，N 为已有私有前置规则数。将 `PREFIX=N` 写入服务器私有的 `/etc/private-subscription/sync.env`，核对服务模板中可写目录后安装同名 service 和 timer，启用 `subscription-sync.timer`。版本必须已发布且 main 在它之后才会自动更新；回滚时先停用计时器，用订阅目录下的 `.previous-subscription` 恢复并重新初始化版本。订阅目录及备份不可公开托管。
+
 自建订阅可选用 `scripts/subscription-metadata.py`，在原反向代理的私有订阅路由后提供 `Subscription-Userinfo`、`Profile-Title` 和 `Profile-Update-Interval` 响应头。服务仅监听本机，订阅正文保持不变；依赖 Python 3 和 vnStat，不修改客户端。对应 systemd 模板为 `scripts/subscription-metadata.service`，默认使用现有 `caddy` 用户和 `vnstat` 附加组。
 
 通过 `--config` 指定仓库外的私有 JSON 配置，字段为：`subscription_file`、`port`、`title`、`interface`、`vnstat_created`、`rx_offset`、`tx_offset`、`total_bytes`、`expire`。`vnstat_created` 来自对应接口的 `created.timestamp`；偏移量为校准时的累计收发用量减去 vnStat 的 `traffic.total.rx/tx`。总额使用字节，到期时间使用 Unix 秒；不要把 GB 和 GiB 混用。模板中的安装路径和权限必须与实际部署一致。

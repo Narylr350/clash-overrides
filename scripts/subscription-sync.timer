@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for new public subscription rules hourly
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=180
+
+[Install]
+WantedBy=timers.target
